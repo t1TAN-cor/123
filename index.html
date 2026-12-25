@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пойдёшь со мной на свидание?</title>
+<meta name="claude:search" content="Романтичное приглашение на свидание с кнопкой «Нет», которую нельзя нажать. После согласия выбирают место, дату и время и отправляют ответ письмом.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#ffe3ea;--card:#fff;--ink:#4a1230;--accent:#c9184a;--on:#fff;--line:#f3b6c6;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a0d1b;--card:#3d1629;--ink:#ffe3ea;--accent:#ff6b92;--on:#2a0d1b;--line:#74334f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a0d1b;--card:#3d1629;--ink:#ffe3ea;--accent:#ff6b92;--on:#2a0d1b;--line:#74334f;color-scheme:dark}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;display:flex;padding:16px;overflow-x:hidden}
+main{margin:auto;width:100%;max-width:380px;background:var(--card);border:2px solid var(--line);border-radius:180px 180px 24px 24px;padding:64px 24px 28px;text-align:center}
+h1{font:400 34px/1.2 Lobster,cursive;margin:0 0 24px}
+.heart{font-size:64px}
+button{font:800 17px Nunito,system-ui,sans-serif;padding:13px 30px;border-radius:99px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
+.main{background:var(--accent);color:var(--on)}
+.row{display:flex;gap:16px;justify-content:center;min-height:56px}
+#no{transition:transform .15s;touch-action:none}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:800;margin:0 auto 8px}
+label{display:block;text-align:left;margin-bottom:8px}
+.place{border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.place:has(:checked){border-color:var(--accent)}
+input[type=date],input[type=time],input[type=text]{width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=radio]{accent-color:var(--accent)}
+#text{white-space:pre-line;border:2px dashed var(--line);border-radius:14px;padding:14px;user-select:all}
+.err{color:var(--accent);min-height:1.4em;margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="s1">
+    <div class="heart">💌</div>
+    <h1>Даша, пойдёшь со мной на свидание?</h1>
+    <div class="row">
+      <button class="main" id="yes">Да</button>
+      <button id="no" tabindex="-1" aria-disabled="true">Нет</button>
+    </div>
+  </section>
+
+  <section id="sure" hidden>
+    <div class="heart">🥺</div>
+    <h1>Ты точно уверена?</h1>
+    <button class="main" id="sureYes">Да, уверена</button>
+  </section>
+
+  <section id="yay" hidden>
+    <div class="heart">😘💖😍</div>
+    <h1>Ура, ты согласилась!</h1>
+    <p>💋 ❤️ 💋 ❤️ 💋</p>
+    <button class="main" id="next">Дальше</button>
+  </section>
+
+  <form id="s2" hidden>
+    <h1>Куда пойдём?</h1>
+    <fieldset>
+      <legend>Место</legend>
+      <label class="place"><input type="radio" name="p" value="Кафе"> ☕ Кафе</label>
+      <label class="place"><input type="radio" name="p" value="Кино"> 🎬 Кино</label>
+      <label class="place"><input type="radio" name="p" value="Прогулка в парке"> 🌳 Прогулка в парке</label>
+      <label class="place"><input type="radio" name="p" value="Ресторан"> 🍝 Ресторан</label>
+      <label class="place"><input type="radio" name="p" value="Пикник"> 🧺 Пикник</label>
+      <label class="place"><input type="radio" name="p" value="own"> ✨ Предложу своё</label>
+      <input type="text" id="own" maxlength="100" placeholder="Напиши своё место" aria-label="Своё место">
+    </fieldset>
+    <p class="err" role="alert"></p>
+    <button class="main">Дальше</button>
+  </form>
+
+  <form id="when" hidden>
+    <h1>Когда встретимся?</h1>
+    <label>Дата <input type="date" id="d"></label>
+    <label>Время <input type="time" id="t"></label>
+    <p class="err" role="alert"></p>
+    <button class="main">Готово</button>
+  </form>
+
+  <section id="s3" hidden>
+    <h1>Свидание назначено 💞</h1>
+    <p id="text"></p>
+    <p>Остался один шаг: отправь мне ответ.</p>
+    <p><button class="main" id="mail">Отправить письмом</button></p>
+    <button id="copy">Скопировать текст</button>
+  </section>
+</main>
+<script>
+// Впиши сюда свою почту
+const EMAIL = "";
+const $ = id => document.getElementById(id);
+const no = $("no");
+function run(e){
+  e.preventDefault();
+  if (e.pointerType === "touch") return;
+  const r = no.getBoundingClientRect();
+  const m = new DOMMatrix(getComputedStyle(no).transform);
+  const homeX = r.left - m.m41, homeY = r.top - m.m42;
+  let x, y, i = 0;
+  do {
+    x = 8 + Math.random() * (innerWidth - r.width - 16);
+    y = 8 + Math.random() * (innerHeight - r.height - 16);
+  } while (Math.hypot(x - e.clientX, y - e.clientY) < 150 && ++i < 30);
+  no.style.transform = `translate(${x - homeX}px,${y - homeY}px)`;
+}
+["pointerenter","pointermove","pointerdown"].forEach(n => no.addEventListener(n, run));
+no.addEventListener("click", e => e.preventDefault());
+
+const go = (from, to) => { $(from).hidden = true; $(to).hidden = false; };
+$("yes").onclick = () => go("s1", "sure");
+$("sureYes").onclick = () => go("sure", "yay");
+$("next").onclick = () => go("yay", "s2");
+
+const now = new Date();
+$("d").min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+
+let body = "", place = "";
+const err = (form, text) => { $(form).querySelector(".err").textContent = text; };
+$("own").onfocus = () => { document.querySelector("input[value=own]").checked = true; };
+$("s2").onsubmit = e => {
+  e.preventDefault();
+  const p = document.querySelector("input[name=p]:checked");
+  place = !p ? "" : p.value === "own" ? $("own").value.trim() : p.value;
+  if (!place) { err("s2", "Выбери место или напиши своё."); return; }
+  go("s2", "when");
+};
+$("when").onsubmit = e => {
+  e.preventDefault();
+  const d = $("d").value, t = $("t").value;
+  if (!d || !t) { err("when", "Выбери дату и время."); return; }
+  if (d < $("d").min) { err("when", "Эта дата уже прошла, выбери другую."); return; }
+  body = `Да, я пойду с тобой на свидание! 💖\nМесто: ${place}\nДата: ${d.split("-").reverse().join(".")}\nВремя: ${t}`;
+  $("text").textContent = body;
+  go("when", "s3");
+};
+$("mail").onclick = () => {
+  location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Наше свидание")}&body=${encodeURIComponent(body)}`;
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(body); $("copy").textContent = "Скопировано"; }
+  catch { $("copy").textContent = "Выдели текст выше и скопируй"; }
+};
+</script>
+</body>
+</html>
